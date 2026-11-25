@@ -1,93 +1,118 @@
-# CITEOS-POC
+# CITEOS — POC d'identification véhicule (YOLOv8 + PaddleOCR)
 
+Notebook de démonstration pour l'équipe technique :
 
+**Photo → détection de plaque (YOLOv8) → recadrage → OCR (PaddleOCR) → normalisation `AA-123-AA` → table simulée → électrique / non électrique**
 
-## Getting started
+Le POC est illustratif : six photos choisies pour expliquer le fonctionnement, sans objectif de précision ni de vitesse. La motorisation affichée provient d'une **table fictive** (`vehicules_demo.csv`). Le plan détaillé est dans [`PLAN.md`](PLAN.md).
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Contenu
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+| Chemin | Rôle |
+|---|---|
+| `poc_identification_vehicule.ipynb` | Livrable principal : configuration, chargement, fonctions, démonstration photo par photo, tableau récapitulatif, test d'une photo personnelle |
+| `vehicules_demo.csv` | Table fictive `plaque,type_vehicule` |
+| `scripts/preparer_exemples.py` | Construit `exemples/` (6 photos + `provenance.csv`) à partir du jeu de données |
+| `exemples/provenance.csv` | Provenance, cas illustré, transcription manuelle et transformation de chaque photo |
+| `docs/choix_detecteur.md` | Comparaison `epoch80.pt` / `best.pt` et justification du modèle retenu |
+| `requirements.txt`, `requirements-lock.txt` | Dépendances directes figées / environnement complet |
+| `CITEOS-reference/` | Projet de référence d'origine (licence MIT), conservé tel quel |
 
-## Add your files
+Non versionnés (licences tierces, voir plus bas) : `.venv/`, `data/`, `models/`, les photos de `exemples/`.
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## Tester le POC
 
+Toutes les commandes se lancent dans un terminal, **depuis le dossier du projet** (`cd citeos-poc`).
+
+### A. Installation — une seule fois (≈ 10 min, Internet nécessaire)
+
+Il faut environ 5 Go d'espace disque. Testé sous Linux ; sous Windows, remplacer `.venv/bin/` par `.venv\Scripts\` dans les commandes.
+
+**1. Installer `uv`**, l'outil qui crée l'environnement Python :
+
+```bash
+# Linux / macOS
+curl -LsSf https://astral.sh/uv/install.sh | sh
+# Windows (PowerShell)
+powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
-cd existing_repo
-git remote add origin https://gitlab-student.centralesupelec.fr/mehdi.hellal/citeos-poc.git
-git branch -M main
-git push -uf origin main
+
+Fermer puis rouvrir le terminal, et vérifier : `uv --version`.
+
+**2. Créer l'environnement Python 3.12 et installer les bibliothèques :**
+
+```bash
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python --index-strategy unsafe-best-match --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
 ```
 
-## Integrate with your tools
+**3. Télécharger le détecteur de plaques :**
 
-* [Set up project integrations](https://gitlab-student.centralesupelec.fr/mehdi.hellal/citeos-poc/-/settings/integrations)
+```bash
+mkdir models
+curl -L -o models/best_ablanco.pt https://raw.githubusercontent.com/ablanco1950/LicensePlate_Yolov8_Filters_PaddleOCR/main/best.pt
+```
 
-## Collaborate with your team
+**4. Télécharger les photos et préparer les 6 exemples :**
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+```bash
+git clone --depth 1 https://github.com/qanastek/FrenchLicencePlateDataset data/FrenchLicencePlateDataset
+.venv/bin/python scripts/preparer_exemples.py
+```
 
-## Test and Deploy
+Message attendu : `6 exemples écrits dans …/exemples`.
 
-Use the built-in continuous integration in GitLab.
+### B. Lancer la démonstration
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+```bash
+.venv/bin/jupyter lab poc_identification_vehicule.ipynb
+```
 
-***
+Le notebook s'ouvre dans le navigateur. Menu **Kernel → Restart Kernel and Run All Cells**, puis faire défiler : chaque photo s'affiche avec la plaque encadrée, le recadrage, le texte lu et le résultat. Le tableau récapitulatif est en bas. Durée : environ 15 s.
 
-# Editing this README
+Au tout premier lancement, PaddleOCR télécharge ses modèles (quelques dizaines de Mo). Ensuite **tout fonctionne hors ligne** (vérifié sans réseau).
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+### C. Tester avec sa propre photo
 
-## Suggestions for a good README
+Dans la section **« 6. Tester une autre photo »** du notebook, remplacer le chemin :
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+```python
+MA_PHOTO = "exemples/cas_1.jpg"   # ← mettre ici le chemin de votre photo
+```
 
-## Name
-Choose a self-explaining name for your project.
+puis exécuter la cellule (**Maj + Entrée**). Le chemin peut être absolu (`/home/moi/Images/voiture.jpg`). Pour qu'une plaque apparaisse comme « électrique » ou « non électrique », l'ajouter dans `vehicules_demo.csv` puis relancer tout le notebook.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+### En cas de problème
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+| Message | Solution |
+|---|---|
+| `… manquant : voir README.md` | Une étape de la partie A n'a pas été faite (modèle, photos ou table absents). |
+| `No interpreter found for Python 3.12` | `uv python install 3.12`, puis refaire l'étape 2. |
+| `jupyter: command not found` | Utiliser le chemin complet `.venv/bin/jupyter`, depuis le dossier du projet. |
+| Plantage PaddleOCR `ConvertPirAttribute2RuntimeAttribute` | Vérifier que la cellule de chargement contient bien `enable_mkldnn=False`. |
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+## Modèle retenu
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+`best.pt` de [LicensePlate_Yolov8_Filters_PaddleOCR](https://github.com/ablanco1950/LicensePlate_Yolov8_Filters_PaddleOCR) : il localise 3 plaques françaises sur 3 contre 2 sur 3 pour `epoch80.pt` (entraîné sur des plaques pakistanaises). Détails dans [`docs/choix_detecteur.md`](docs/choix_detecteur.md). Aucun entraînement n'a été réalisé.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+OCR : PaddleOCR 3.7 (`predict()`, modèles PP-OCRv6), créé avec `enable_mkldnn=False` pour contourner un plantage de PaddlePaddle 3.3 sur CPU.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+## Interfaces pour brancher la vraie base
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+- `analyser_image(chemin)` → plaques détectées avec boîte, score de détection, texte OCR brut, scores OCR, plaque normalisée, motif de rejet et durées.
+- `rechercher_vehicule(plaque)` → `"électrique"`, `"non électrique"` ou `None` si la plaque est inconnue. Remplacer son corps suffit ; une plaque inconnue ou illisible n'est jamais classée « non électrique ».
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+Statuts affichés : `AUCUNE_PLAQUE`, `LECTURE_INVALIDE` (vide, ambiguë ou format incompatible), `ABSENTE_TABLE`, `TROUVEE`.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+## Limites
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+- Six exemples choisis : ce n'est pas un benchmark. Les 83,5 % et 1,713 s sur Raspberry Pi 4 restent des résultats bibliographiques de [l'étude de référence](https://www.techscience.com/cmc/v88n3/68153/html).
+- Seul le format SIV `AA-123-AA` est reconnu ; aucune correction des confusions OCR (O/0, I/1…).
+- La photo assombrie n'est pas détectée : c'est la difficulté de luminosité que le cas illustre.
+- Hors périmètre : Raspberry Pi, vidéo, caméra en direct, vraie base d'immatriculations, décisions d'alerte.
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+## Licences et provenance
 
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+- `CITEOS-reference/` : © Abdul Rehman, licence MIT ([dépôt d'origine](https://github.com/AbdulRehman-git/license-plate-detection-YOLOv8-PaddleOCR)).
+- `best.pt` : projet ablanco1950, licence GitHub « Other » — usage interne, non redistribué ici.
+- Photos : [FrenchLicencePlateDataset](https://github.com/qanastek/FrenchLicencePlateDataset) (qanastek), dépôt sans licence — usage interne, photos non versionnées ; le notebook est versionné **sans sorties** pour la même raison.
