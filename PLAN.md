@@ -2,7 +2,7 @@
 
 ## Objectif retenu
 
-Construire en **un à deux jours** un notebook Jupyter destiné à l’équipe technique. Sur quelques photos réelles de plaques françaises au format **AA-123-AA**, il montrera :
+Construire en **un à deux jours** un notebook Jupyter destiné à l’équipe technique. Sur quelques photos réelles de plaques, il montrera :
 
 **Photo → détection de plaque → recadrage → OCR → normalisation → consultation d’une table simulée → électrique / non électrique.**
 
