@@ -10,7 +10,7 @@ Le POC est illustratif : six photos choisies pour expliquer le fonctionnement, s
 
 | Chemin | Rôle |
 |---|---|
-| `poc_identification_vehicule.ipynb` | Livrable principal : configuration, chargement, fonctions, démonstration photo par photo, tableau récapitulatif |
+| `poc_identification_vehicule.ipynb` | Livrable principal : configuration, chargement, fonctions, démonstration photo par photo, tableau récapitulatif, test d'une photo personnelle |
 | `vehicules_demo.csv` | Table fictive `plaque,type_vehicule` |
 | `scripts/preparer_exemples.py` | Construit `exemples/` (6 photos + `provenance.csv`) à partir du jeu de données |
 | `exemples/provenance.csv` | Provenance, cas illustré, transcription manuelle et transformation de chaque photo |
@@ -20,40 +20,76 @@ Le POC est illustratif : six photos choisies pour expliquer le fonctionnement, s
 
 Non versionnés (licences tierces, voir plus bas) : `.venv/`, `data/`, `models/`, les photos de `exemples/`.
 
-## Installation (une fois, avec accès Internet)
+## Tester le POC
 
-Prérequis : Linux ou macOS, Python **3.12** (le plus simple : [uv](https://docs.astral.sh/uv/)).
+Toutes les commandes se lancent dans un terminal, **depuis le dossier du projet** (`cd citeos-poc`).
+
+### A. Installation — une seule fois (≈ 10 min, Internet nécessaire)
+
+Il faut environ 5 Go d'espace disque. Testé sous Linux ; sous Windows, remplacer `.venv/bin/` par `.venv\Scripts\` dans les commandes.
+
+**1. Installer `uv`**, l'outil qui crée l'environnement Python :
 
 ```bash
-# 1. Environnement Python 3.12
-uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python \
-    --index-strategy unsafe-best-match \
-    --extra-index-url https://download.pytorch.org/whl/cpu \
-    -r requirements.txt
-
-# 2. Détecteur retenu (best.pt du projet ablanco1950)
-mkdir -p models
-curl -L -o models/best_ablanco.pt \
-    https://raw.githubusercontent.com/ablanco1950/LicensePlate_Yolov8_Filters_PaddleOCR/main/best.pt
-
-# 3. Jeu de plaques françaises, puis préparation des 6 exemples
-git clone --depth 1 https://github.com/qanastek/FrenchLicencePlateDataset data/FrenchLicencePlateDataset
-.venv/bin/python scripts/preparer_exemples.py
-
-# 4. Premier lancement : télécharge les modèles PaddleOCR dans ~/.paddlex
-.venv/bin/jupyter nbconvert --to notebook --execute --inplace poc_identification_vehicule.ipynb
+# Linux / macOS
+curl -LsSf https://astral.sh/uv/install.sh | sh
+# Windows (PowerShell)
+powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-Après ces étapes, tout est en cache : **la démonstration fonctionne hors ligne** (vérifié en exécutant le notebook sans réseau).
+Fermer puis rouvrir le terminal, et vérifier : `uv --version`.
 
-## Lancement
+**2. Créer l'environnement Python 3.12 et installer les bibliothèques :**
+
+```bash
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python --index-strategy unsafe-best-match --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+```
+
+**3. Télécharger le détecteur de plaques :**
+
+```bash
+mkdir models
+curl -L -o models/best_ablanco.pt https://raw.githubusercontent.com/ablanco1950/LicensePlate_Yolov8_Filters_PaddleOCR/main/best.pt
+```
+
+**4. Télécharger les photos et préparer les 6 exemples :**
+
+```bash
+git clone --depth 1 https://github.com/qanastek/FrenchLicencePlateDataset data/FrenchLicencePlateDataset
+.venv/bin/python scripts/preparer_exemples.py
+```
+
+Message attendu : `6 exemples écrits dans …/exemples`.
+
+### B. Lancer la démonstration
 
 ```bash
 .venv/bin/jupyter lab poc_identification_vehicule.ipynb
 ```
 
-Puis *Kernel → Restart Kernel and Run All Cells*. Exécution complète : environ 15 s sur CPU.
+Le notebook s'ouvre dans le navigateur. Menu **Kernel → Restart Kernel and Run All Cells**, puis faire défiler : chaque photo s'affiche avec la plaque encadrée, le recadrage, le texte lu et le résultat. Le tableau récapitulatif est en bas. Durée : environ 15 s.
+
+Au tout premier lancement, PaddleOCR télécharge ses modèles (quelques dizaines de Mo). Ensuite **tout fonctionne hors ligne** (vérifié sans réseau).
+
+### C. Tester avec sa propre photo
+
+Dans la section **« 6. Tester une autre photo »** du notebook, remplacer le chemin :
+
+```python
+MA_PHOTO = "exemples/cas_1.jpg"   # ← mettre ici le chemin de votre photo
+```
+
+puis exécuter la cellule (**Maj + Entrée**). Le chemin peut être absolu (`/home/moi/Images/voiture.jpg`). Pour qu'une plaque apparaisse comme « électrique » ou « non électrique », l'ajouter dans `vehicules_demo.csv` puis relancer tout le notebook.
+
+### En cas de problème
+
+| Message | Solution |
+|---|---|
+| `… manquant : voir README.md` | Une étape de la partie A n'a pas été faite (modèle, photos ou table absents). |
+| `No interpreter found for Python 3.12` | `uv python install 3.12`, puis refaire l'étape 2. |
+| `jupyter: command not found` | Utiliser le chemin complet `.venv/bin/jupyter`, depuis le dossier du projet. |
+| Plantage PaddleOCR `ConvertPirAttribute2RuntimeAttribute` | Vérifier que la cellule de chargement contient bien `enable_mkldnn=False`. |
 
 ## Modèle retenu
 
