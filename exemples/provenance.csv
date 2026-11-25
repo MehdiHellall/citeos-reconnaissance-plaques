@@ -1,0 +1,7 @@
+fichier,cas,transcription_manuelle,source,transformation
+cas_1.jpg,Plaque associée à « électrique »,CJ-447-RV,https://github.com/qanastek/FrenchLicencePlateDataset — pascal-voc/train/Images/CJ-447-RV.jpg,aucune
+cas_2.jpg,Plaque associée à « non électrique »,CA-188-VG,https://github.com/qanastek/FrenchLicencePlateDataset — pascal-voc/train/Images/CA-188-VG.jpg,aucune
+cas_3.jpg,Plaque lisible absente de la table,BT-254-HA,https://github.com/qanastek/FrenchLicencePlateDataset — pascal-voc/train/Images/BT-254-HA.jpg,aucune
+cas_4.jpg,Angle de prise de vue marqué,AL-333-SM,https://github.com/qanastek/FrenchLicencePlateDataset — pascal-voc/train/Images/AL-333-SM.jpg,aucune
+cas_5.jpg,Faible luminosité (photo assombrie),BH-109-XW,https://github.com/qanastek/FrenchLicencePlateDataset — pascal-voc/train/Images/BH-109-XW.jpg,"Simule une faible luminosité : gamma 2,2 puis réduction à 35 %."
+cas_6.jpg,Image sans plaque visible,,https://github.com/qanastek/FrenchLicencePlateDataset — pascal-voc/train/Images/AA-252-WS.jpg,"Garde les 35 % supérieurs de l'image (ciel, lampadaire) : aucune plaque visible."
