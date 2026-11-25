@@ -1,0 +1,8 @@
+# Environnement Python
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Données et modèles téléchargés (licences tierces, non redistribués)
+data/
+models/

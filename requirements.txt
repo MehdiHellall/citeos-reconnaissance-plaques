@@ -1,0 +1,12 @@
+# Dépendances directes (versions figées après le premier essai concluant, 2026-11-25)
+# Python 3.12 — PyTorch CPU : --extra-index-url https://download.pytorch.org/whl/cpu
+ipykernel==7.4.0
+jupyter==1.1.1
+matplotlib==3.11.2
+opencv-python-headless==5.1.0.95
+paddleocr==3.7.0
+paddlepaddle==3.3.1
+pandas==3.1.1
+torch==2.15.0+cpu
+torchvision==0.29.2+cpu
+ultralytics==8.4.218
