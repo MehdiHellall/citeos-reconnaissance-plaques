@@ -34,3 +34,53 @@ Le texte de la plaque est lu correctement ; les fragments parasites (départemen
 Note technique : PaddlePaddle 3.3.1 plante sur CPU avec oneDNN
 (`ConvertPirAttribute2RuntimeAttribute not support`) ; il faut créer
 `PaddleOCR(..., enable_mkldnn=False)`.
+
+## Comment ces détecteurs ont été entraînés
+
+**Aucun entraînement n'a été réalisé dans ce POC.** Les deux fichiers `.pt` sont
+des modèles déjà entraînés par leurs auteurs, téléchargés et utilisés tels quels
+(inférence seulement), conformément au plan.
+
+### Principe
+
+1. **Point de départ** : un YOLOv8 pré-entraîné sur COCO (objets du quotidien :
+   voitures, personnes…). Il connaît déjà formes et textures, mais pas la notion de « plaque ».
+2. **Ajustement (*fine-tuning*)** : on lui montre des photos où chaque plaque est
+   entourée d'un rectangle annoté ; à chaque passage complet sur les images
+   (*epoch*), ses poids sont corrigés pour que ses rectangles se rapprochent des annotations.
+3. **Résultat** : un fichier de poids (`epoch80.pt`, `best.pt`) que le notebook charge.
+
+Le modèle apprend une apparence (rectangle clair, caractères contrastés, sur un
+véhicule), pas un texte ni un format : c'est pourquoi un détecteur entraîné sur
+d'autres pays peut localiser des plaques françaises, sans garantie.
+
+### Les deux modèles
+
+| | `epoch80.pt` (dépôt initial, non retenu) | `best.pt` (ablanco1950, retenu) |
+|---|---|---|
+| Modèle de départ | YOLOv8n | YOLOv8, probablement taille « s » (le dépôt fournit `yolov8s.pt`) |
+| Données d'entraînement | ≈ 1 000 images : 868 train / 92 val / 63 test (`CITEOS-reference/dataset.zip`) | Jeu public Roboflow [license-plates-us-eu](https://public.roboflow.com/object-detection/license-plates-us-eu/3), ≈ 245 images d'entraînement |
+| Origine des plaques | **Pakistanaises** (déduit, voir ci-dessous) | **États-Unis et Europe** (selon l'auteur) |
+| Paramètres | 80 epochs, images 1280 px, batch 1, Colab, août 2024 (lus dans le checkpoint) | ≈ 100 epochs sur ordinateur portable (selon le README de l'auteur) |
+| Classes | `License_Plate` | `license-plate`, `vehicle` |
+
+Niveau de certitude :
+- `epoch80.pt` pakistanais : **déduction**. Le README ne nomme pas le pays, mais
+  les résultats de test du dépôt (`CITEOS-reference/extracted_text`) contiennent
+  `ICT VX-814 ISLAMABAD`, `LEA-16 1856`, `MNA-08 3685`, formats pakistanais.
+  Les photos de `dataset.zip` n'ont pas été examinées.
+- `best.pt` US/EU : **indiqué par l'auteur**. On ignore si le jeu contient des
+  plaques françaises.
+
+### Et le reste de la chaîne
+
+- **PaddleOCR** n'a pas été entraîné sur des plaques : c'est le lecteur de texte
+  généraliste de Baidu (modèles PP-OCRv6), utilisé tel quel. D'où les fragments
+  parasites (`65`, `F`) que la normalisation écarte.
+- **FrenchLicencePlateDataset** sert uniquement de **photos de test** : aucun
+  modèle ne les a vues avant la démonstration.
+- La comparaison ci-dessus porte sur **3 photos** : elle choisit un modèle pour
+  la démo, elle ne mesure pas sa qualité.
+
+Piste après le POC (hors périmètre actuel) : ajuster `best.pt` sur les 189 photos
+d'entraînement du jeu français, puis évaluer sur ses 22 photos de test.
