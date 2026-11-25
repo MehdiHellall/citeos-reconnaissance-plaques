@@ -78,7 +78,20 @@ Niveau de certitude :
   généraliste de Baidu (modèles PP-OCRv6), utilisé tel quel. D'où les fragments
   parasites (`65`, `F`) que la normalisation écarte.
 - **FrenchLicencePlateDataset** sert uniquement de **photos de test** : aucun
-  modèle ne les a vues avant la démonstration.
+  modèle ne les a vues avant la démonstration. Vérifié le 2026-11-25 par
+  empreinte perceptuelle (dHash 256 bits, robuste au redimensionnement) entre les
+  211 photos françaises et les données d'entraînement des deux détecteurs :
+
+  | Jeu d'entraînement | Images | Copie redimensionnée d'elle-même | Photo française la plus proche | Distance médiane |
+  |---|---|---|---|---|
+  | `best.pt` — `roboflow.zip` (dépôt ablanco1950) | 350 | 18/256 | 87/256 | 125/256 |
+  | `epoch80.pt` — `dataset.zip` | 1 020 | 2/256 | 82/256 | 126/256 |
+
+  Aucune paire n'approche le niveau d'une copie ; la paire la plus proche,
+  vérifiée à l'œil, montre deux véhicules différents. Limite : un recadrage
+  partiel d'une photo française dans les données d'entraînement ne serait pas
+  forcément détecté par cette méthode (les images Roboflow sont des photos
+  entières redimensionnées en 416×416).
 - La comparaison ci-dessus porte sur **3 photos** : elle choisit un modèle pour
   la démo, elle ne mesure pas sa qualité.
 
