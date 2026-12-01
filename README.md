@@ -22,7 +22,14 @@ Non versionnés (licences tierces, voir plus bas) : `.venv/`, `data/`, `models/`
 
 ## Tester le POC
 
-Toutes les commandes se lancent dans un terminal, **depuis le dossier du projet** (`cd citeos-poc`).
+Cloner le dépôt GitHub, puis entrer dans le dossier du projet :
+
+```bash
+git clone https://github.com/MehdiHellall/citeos-reconnaissance-plaques.git
+cd citeos-reconnaissance-plaques
+```
+
+Toutes les commandes suivantes se lancent dans un terminal, **depuis ce dossier**.
 
 ### A. Installation — une seule fois (≈ 10 min, Internet nécessaire)
 
